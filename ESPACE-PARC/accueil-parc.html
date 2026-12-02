@@ -77,6 +77,7 @@
       const feuillesCssObjet = [
         "/CSSBASE/cssbase.css",
         "/CSSBASE/lcdp-central-mobile-first.css?v=20261201-dialogues-unifies",
+        "/CSSBASE/lcdp-attente.css?v=20261202-attente-commune",
       ];
 
       feuillesCssObjet.forEach((chemin) => {
@@ -90,64 +91,12 @@
   </script>
   <style>
     #lcdp-accueil-contenu[hidden], #lcdp-accueil-erreur[hidden] { display: none !important; }
-    /* Attente initiale : couvre la fenêtre dès le premier affichage. */
-    #lcdp-accueil-attente {
-      position: fixed !important;
-      inset: 0 !important;
-      z-index: 10000;
-      box-sizing: border-box;
-      width: 100%;
-      height: 100vh;
-      height: 100dvh;
-      margin: 0 !important;
-      padding: 0 !important;
-      align-items: center;
-      justify-content: center;
-      background: var(--lcdp-color-surface, #fff);
-    }
-    #lcdp-accueil-attente > img {
-      display: block;
-      flex: 0 0 64px;
-      width: 64px;
-      height: 64px;
-      margin: 0;
-    }
-
-    /* Attente de navigation : superposition centrée, sans déplacer les boutons. */
-    #lcdp-navigation-attente:not([hidden]) {
-      position: fixed;
-      inset: 0;
-      z-index: 10000;
-      width: 100%;
-      min-height: 100vh;
-      min-height: 100dvh;
-      padding: 16px;
-      box-sizing: border-box;
-      background: var(--lcdp-color-surface, #fff);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* L'indicateur est toujours au centre du viewport, pas du contenu de page. */
-    #lcdp-navigation-attente .lcdp-pictowait__image {
-      position: fixed !important;
-      top: 50% !important;
-      left: 50% !important;
-      transform: translate(-50%, -50%) !important;
-      margin: 0 !important;
-      max-width: none;
-    }
-    #lcdp-navigation-attente[hidden] {
-      display: none !important;
-    }
   </style>
 </head>
 
 <body class="lcdp-app-page lcdp-page-accueil-membre lcdp-page-accueil-parc">
   <div id="lcdp-accueil-attente" role="status" aria-label="Chargement de votre espace PARC" style="display:flex">
-            <script>document.write('<img src="' + window.LCDP_urlObjet('/IMAG/PICTO/pictowait.svg') + '" alt="" width="64" height="64">');</script>
+            <span class="lcdp-attente-indicateur" aria-hidden="true"></span>
           </div>
   <div class="lcdp-site-page lcdp-app-wrapper">
 
@@ -176,8 +125,8 @@
             </div>
 
             <div id="lcdp-menu-central-slot" class="lcdp-stack"></div>
-            <div id="lcdp-navigation-attente" class="lcdp-pictowait" hidden role="status" aria-live="polite">
-              <script>document.write('<img class="lcdp-pictowait__image" src="' + window.LCDP_urlObjet('/IMAG/PICTO/pictowait.svg') + '" alt="">');</script>
+            <div id="lcdp-navigation-attente" hidden role="status" aria-live="polite">
+              <span class="lcdp-attente-indicateur" aria-hidden="true"></span>
             </div>
 
           </div>
