@@ -153,7 +153,7 @@
           bouton.addEventListener("click", fermer, { once: true });
           dialogue.addEventListener("click", event => { if (event.target === dialogue) fermer(); });
           document.addEventListener("keydown", clavier);
-          bouton.focus();
+          titre.tabIndex = -1; titre.focus({preventScroll:true});
         });
       } catch (erreur) {
         zoneAlerte.replaceChildren();
@@ -189,7 +189,7 @@
           if (event.target === dialogue) fermer();
         });
         document.addEventListener("keydown", clavier);
-        bouton.focus();
+        titre.tabIndex = -1; titre.focus({preventScroll:true});
       });
     } catch (erreur) {
       zoneAlerte.replaceChildren();
