@@ -72,6 +72,8 @@
     siteUrl(path) { return buildUrl(active.parcBase, path); },
     apiUrl(workerSubdomain) { return "https://" + workerSubdomain + ".lacleduparc.fr"; }
   };
+  // Identité graphique commune, indépendante des droits du compte.
+  document.documentElement.dataset.lcdpEspace = window.SITE_CONFIG.espace;
 })();
 
 
