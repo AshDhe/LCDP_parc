@@ -1,14 +1,43 @@
-(()=>{"use strict";
-const role='parc',form=document.getElementById('formulaire-mdp-parc'),password=document.getElementById('password'),status=document.getElementById('statut'),submit=document.getElementById('envoyer');
-const qs=new URLSearchParams(location.search),mode=qs.get('mode'),token=qs.get('token');
-const cfg=window.SITE_CONFIG||{};
-const worker=cfg.workerMdptokenzParcUrl||cfg.WORKER_MDPTOKENZ_PARC_URL||'https://mdptokenz-parc-api.lacleduparc.fr';
-const connexion=typeof cfg.publicUrl==='function'?cfg.publicUrl('/ESPACE-PUBLIC/connexion-parc.html'):(cfg.publicBaseUrl||'https://lacleduparc.fr')+'/ESPACE-PUBLIC/connexion-parc.html';
-if(!['create','reset'].includes(mode)||!token||!/^[0-9a-f-]{36}$/i.test(token)){submit.disabled=true;status.textContent='Lien invalide ou expiré.';}
-document.getElementById('titre-mode').textContent=mode==='reset'?'Réinitialisation du mot de passe':'Création du mot de passe';
-document.getElementById('afficher').addEventListener('change',e=>password.type=e.target.checked?'text':'password');
-form.addEventListener('submit',async e=>{e.preventDefault();if(submit.disabled||password.value.length<10||!document.getElementById('unikuser').checked)return;
-submit.disabled=true;status.textContent='Enregistrement en cours…';
-try{const r=await fetch(worker,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'write-mdp',token,mode,password:password.value,unikuser:true})});const d=await r.json();if(!r.ok||!d.success)throw Error(d.message||'Opération impossible.');password.value='';status.textContent='Votre mot de passe est enregistré. Vous allez accéder à la page de connexion.';location.assign(connexion);}
-catch(ex){status.textContent=ex.message;submit.disabled=false;}});
+(() => {
+  "use strict";
+  const form=document.getElementById("formulaire-mdp-parc"), password=document.getElementById("password"), status=document.getElementById("statut"), submit=document.getElementById("envoyer");
+  const fragment=new URLSearchParams(location.hash.slice(1)), query=new URLSearchParams(location.search);
+  const mode=fragment.get("mode")||query.get("mode"), token=fragment.get("token")||query.get("token");
+  const cfg=window.SITE_CONFIG||{};
+  const worker=cfg.workerMdptokenzParcUrl||cfg.WORKER_MDPTOKENZ_PARC_URL||"https://mdptokenz-parc-api.lacleduparc.fr";
+  const sessionApi=String(cfg.workerConnexionParcUrl||cfg.WORKER_CONNEXION_PARC_URL||"https://connexion-parc-api.lacleduparc.fr").replace(/\/+$/,"");
+  const connexion=typeof cfg.publicUrl==="function"?cfg.publicUrl("/ESPACE-PUBLIC/connexion-parc.html"):"https://lacleduparc.fr/ESPACE-PUBLIC/connexion-parc.html";
+  const accueil=typeof cfg.parcUrl==="function"?cfg.parcUrl("/ESPACE-PARC/accueil-parc.html"):"https://parc.lacleduparc.fr/ESPACE-PARC/accueil-parc.html";
+  const valide=["create","reset"].includes(mode)&&typeof token==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token);
+  if(!valide){submit.disabled=true;status.textContent="Lien invalide ou expiré.";}
+  if(valide&&location.hash){history.replaceState(null,"",location.pathname+location.search);}
+  document.getElementById("titre-mode").textContent=mode==="reset"?"Réinitialisation du mot de passe":"Création du mot de passe";
+  document.getElementById("afficher").addEventListener("change",e=>password.type=e.target.checked?"text":"password");
+  form.addEventListener("submit",async e=>{
+    e.preventDefault();
+    if(!valide||submit.disabled||password.value.length<10||password.value.length>256||!document.getElementById("unikuser").checked)return;
+    submit.disabled=true;status.textContent="Enregistrement en cours…";
+    let enregistre=false;
+    try{
+      const r=await fetch(worker,{method:"POST",credentials:"include",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"write-mdp",token,mode,password:password.value,unikuser:true}),signal:AbortSignal.timeout(25000)});
+      const d=await r.json().catch(()=>null);
+      if(!r.ok||d?.success!==true)throw Error(d?.message||"Opération impossible.");
+      enregistre=true;password.value="";
+      if(mode==="create"){
+        if(d.session!==true)throw Error("Mot de passe enregistré, mais la session n’est pas confirmée.");
+        const controle=await fetch(sessionApi+"/session",{credentials:"include",cache:"no-store",headers:{Accept:"application/json"},signal:AbortSignal.timeout(15000)});
+        const etat=await controle.json().catch(()=>null);
+        if(!controle.ok||etat?.success!==true||!(etat.idresp||etat.id)||etat.connected===false)throw Error("Mot de passe enregistré, mais la session n’est pas confirmée.");
+        status.textContent="Votre mot de passe est enregistré.";
+        location.replace(accueil);
+      }else{
+        status.textContent="Votre mot de passe est enregistré.";
+        location.replace(connexion);
+      }
+    }catch(ex){
+      status.textContent=ex.message||"Opération impossible.";
+      if(enregistre){const lien=document.createElement("a");lien.href=connexion;lien.textContent="Accéder à la page de connexion";status.append(document.createElement("br"),lien);}
+      else submit.disabled=false;
+    }
+  });
 })();
