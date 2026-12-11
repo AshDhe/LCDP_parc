@@ -8,7 +8,6 @@
     const chemin=el.dataset.lcdpObjetSrc;
     el.src=typeof cfg.objetUrl==="function"?cfg.objetUrl(chemin):String(cfg.objetBaseUrl||cfg.OBJET_BASE||"https://lacleduparc.fr/OBJET").replace(/\/+$/,"")+chemin;
   });
-  const unique=document.getElementById("unikuser");
   function etatBouton(enCours){
     submit.disabled=enCours;
     submit.classList.toggle("is-loading",enCours);
@@ -19,7 +18,7 @@
   const connexion=typeof cfg.publicUrl==="function"?cfg.publicUrl("/ESPACE-PUBLIC/connexion-parc.html"):"https://lacleduparc.fr/ESPACE-PUBLIC/connexion-parc.html";
   const accueil=typeof cfg.parcUrl==="function"?cfg.parcUrl("/ESPACE-PARC/accueil-parc.html"):"https://parc.lacleduparc.fr/ESPACE-PARC/accueil-parc.html";
   const valide=["create","reset"].includes(mode)&&typeof token==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token);
-  if(!valide){submit.disabled=true;password.disabled=true;unique.disabled=true;status.textContent="Lien invalide ou absent. Rouvrez votre invitation depuis votre messagerie ou demandez un nouveau lien à La Clé du Parc.";}
+  if(!valide){submit.disabled=true;password.disabled=true;status.textContent="Lien invalide ou absent. Rouvrez votre invitation depuis votre messagerie ou demandez un nouveau lien à La Clé du Parc.";}
   // Conserver le jeton dans le fragment jusqu'à la confirmation serveur.
   // Le fragment n'est pas transmis dans les requêtes HTTP ni dans le Referer.
   if(valide&&query.has("token")){
@@ -33,11 +32,10 @@
     e.preventDefault();
     if(!valide||submit.disabled)return;
     if(!password.value.trim()||password.value.length<10||password.value.length>256){status.textContent="Le mot de passe doit contenir de 10 à 256 caractères.";password.focus();return;}
-    if(!unique.checked){status.textContent="Vous devez confirmer être l’unique utilisateur du mot de passe.";unique.focus();return;}
     etatBouton(true);status.textContent="Enregistrement en cours…";
     let enregistre=false;
     try{
-      const r=await fetch(worker,{method:"POST",credentials:"include",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"write-mdp",token,mode,password:password.value,unikuser:true}),signal:AbortSignal.timeout(25000)});
+      const r=await fetch(worker,{method:"POST",credentials:"include",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"write-mdp",token,mode,password:password.value}),signal:AbortSignal.timeout(25000)});
       const d=await r.json().catch(()=>null);
       if(!r.ok||d?.success!==true)throw Error(d?.message||"Opération impossible.");
       enregistre=true;password.value="";
