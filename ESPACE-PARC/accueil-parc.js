@@ -14,8 +14,6 @@
   const menu = document.getElementById("lcdp-menu-central-slot");
   const zoneAlerte = document.getElementById("lcdp-lightbox-slot");
 
-  // Couleur PARC : utilise exclusivement les variables déjà déclarées dans cssbase.css.
-  document.body.style.setProperty("--lcdp-color-logo-green", "var(--lcdp-color-parc)");
 
 
   // Initialise Cal.com selon le chargeur officiel, avec espace de noms.
