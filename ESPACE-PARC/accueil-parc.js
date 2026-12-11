@@ -13,7 +13,6 @@
   const erreur = document.getElementById("lcdp-accueil-erreur");
   const menu = document.getElementById("lcdp-menu-central-slot");
   const zoneAlerte = document.getElementById("lcdp-lightbox-slot");
-  const accueil = "Votre compte La Clé du Parc";
 
   // Couleur PARC : utilise exclusivement les variables déjà déclarées dans cssbase.css.
   document.body.style.setProperty("--lcdp-color-logo-green", "var(--lcdp-color-parc)");
@@ -209,53 +208,42 @@
     const slot = document.getElementById("lcdp-footer-slot");
     slot.replaceChildren(await fragment(objet("/HTMLBASE/02-footer.html")));
     appliquerRoutes(slot);
+    window.LCDP_initialiserFooterMentionsLegales?.();
   }
   function presenterCompte(d) {
     const el = document.getElementById("message-accueil-parc");
     const prenom = String(d.prenomresp || d.prenom || "").trim().slice(0, 60);
-    const span = document.createElement("span");
-    span.textContent = prenom ? "Bonjour " + prenom : "Bonjour";
-    span.style.fontWeight = "400"; // comportement identique à accueil-membre.js
-    el.replaceChildren(document.createTextNode(accueil), document.createElement("br"), span);
+    el.textContent = prenom ? "Bonjour " + prenom : "Bonjour";
     const mention = document.getElementById("mention-statut-parc");
     mention.textContent = "ESPACE PARC";
   }
   async function afficherMenuEtParcs() {
-    // Un seul recto de Card Parc, à la place des boutons de l'accueil MEMBRE.
-    // Aucun titre de liste, aucun appel /parcs, aucune navigation ni retournement.
     menu.replaceChildren();
-    const composant = await fragment(objet("/HTMLBASE/04-card-parc-diaporama.html"));
-    const carte = composant.querySelector("[data-lcdp-card-parc-diaporama]");
-    const recto = carte?.querySelector(".lcdp-box-card-parc-diaporama__face--recto");
-    const ouverture = carte?.querySelector("[data-lcdp-diaporama-retourner]");
-    if (!carte || !recto || !ouverture) throw new Error("Recto Card Parc indisponible.");
-
-    // Le composant est réutilisé tel quel, mais la face arrière et son bouton
-    // sont retirés : cette vitrine ne doit déclencher aucune action.
-    carte.querySelector("[data-lcdp-diaporama-dos]")?.remove();
-    const face = document.createElement("div");
-    face.className = ouverture.className;
-    const media = document.createElement("span");
-    media.className = "lcdp-box-card-parc__media";
-    const image = document.createElement("img");
-    image.className = "lcdp-box-card-parc__image";
-    image.src = "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=600&q=80";
-    image.alt = "Photographie illustrative d'un espace boisé";
+    const composant = await fragment(objet("/HTMLBASE/04-card-parc-light.html"));
+    const carte = composant.querySelector("[data-lcdp-card-parc-light]");
+    const photo = carte?.querySelector("[data-lcdp-card-parc-light-photo]");
+    const image = carte?.querySelector("[data-lcdp-card-parc-light-recto]");
+    const nom = carte?.querySelector("[data-lcdp-card-parc-nom-image]");
+    if (!carte || !photo || !image || !nom) throw new Error("Card Parc indisponible.");
+    image.src = objet("/IMAG/BANDEAU-IMAGE/IMAG_1.webp");
+    image.alt = "Photographie illustrative du réseau La Clé du Parc";
     image.loading = "eager";
-    media.append(image);
-    const nom = document.createElement("span");
-    nom.className = "lcdp-box-card-parc-diaporama__nom";
+    carte.querySelector("[data-lcdp-card-parc-light-verso]")?.remove();
+    carte.querySelector(".lcdp-card-parc-light__actions")?.remove();
+    const face = document.createElement("div");
+    face.className = photo.className;
+    face.append(...photo.childNodes);
+    photo.replaceWith(face);
     nom.textContent = "PARC";
-    face.append(media, nom);
-    ouverture.replaceWith(face);
-    carte.style.width = "176px";
-    carte.style.maxWidth = "100%";
     menu.append(carte);
-    return true;
   }
 
   async function demarrer() {
     document.getElementById("lcdp-accueil-reessayer")?.addEventListener("click", () => window.location.reload());
+    document.getElementById("lien-mon-compte-parc")?.addEventListener("click", event => {
+      event.preventDefault();
+      alerte("La page Mon compte de l’espace PARC sera créée prochainement.", { profil: "information" });
+    });
     if (!endpoint) { window.LCDP_echecAccueilParc(); return; }
     try {
       const r = await fetch(endpoint + "/session", { credentials: "include", cache: "no-store", headers: { Accept: "application/json" }, signal: AbortSignal.timeout(15000) });
@@ -270,11 +258,13 @@
       contenu.setAttribute("aria-busy", "false");
       erreur.hidden = true;
       masquerAttente();
+      window.clearTimeout(window.LCDP_delaiAccueilParc);
       // Aucun rendez-vous automatique après la première connexion.
     } catch (e) {
       console.error("Accueil PARC :", e);
       masquerAttente();
       erreur.hidden = false;
+      window.clearTimeout(window.LCDP_delaiAccueilParc);
     }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", demarrer, { once: true });
