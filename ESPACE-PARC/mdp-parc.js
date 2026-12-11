@@ -18,44 +18,95 @@
   const connexion=typeof cfg.publicUrl==="function"?cfg.publicUrl("/ESPACE-PUBLIC/connexion-parc.html"):"https://lacleduparc.fr/ESPACE-PUBLIC/connexion-parc.html";
   const accueil=typeof cfg.parcUrl==="function"?cfg.parcUrl("/ESPACE-PARC/accueil-parc.html"):"https://parc.lacleduparc.fr/ESPACE-PARC/accueil-parc.html";
   const valide=["create","reset"].includes(mode)&&typeof token==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token);
-  if(!valide){submit.disabled=true;password.disabled=true;status.textContent="Lien invalide ou absent. Rouvrez votre invitation depuis votre messagerie ou demandez un nouveau lien à La Clé du Parc.";}
-  // Conserver le jeton dans le fragment jusqu'à la confirmation serveur.
-  // Le fragment n'est pas transmis dans les requêtes HTTP ni dans le Referer.
+  const contact="mailto:contactparc@lacleduparc.fr?subject="+encodeURIComponent("Nouvelle invitation PARC");
+  const titre=document.getElementById("titre-mode");
+  function ajouterLien(zone,libelle,url){
+    const lien=document.createElement("a");
+    lien.className="lcdp-button lcdp-button-secondary";
+    lien.href=url;lien.textContent=libelle;zone.append(lien);
+  }
+  function afficherFin(etat){
+    submit.disabled=true;password.value="";password.disabled=true;
+    submit.classList.remove("is-loading");
+    form.querySelector(".lcdp-box-formulaire__fields")?.remove();
+    form.querySelector(".lcdp-box-formulaire__intro")?.remove();
+    const actions=form.querySelector(".lcdp-box-formulaire__actions");
+    const cree=etat==="cree";
+    const messages={
+      cree:"Votre mot de passe est déjà enregistré. Connectez-vous avec votre adresse électronique et votre mot de passe.",
+      expire:"Votre invitation a expiré. Demandez une nouvelle invitation à La Clé du Parc.",
+      remplace:"Cette invitation a été remplacée. Ouvrez le lien du dernier e-mail reçu ou demandez une nouvelle invitation.",
+      invalide:"Ce lien est invalide ou incomplet. Rouvrez votre invitation ou demandez un nouveau lien.",
+      reset:"Ce lien de réinitialisation n’est plus utilisable. Accédez à la connexion pour demander un nouveau mot de passe."
+    };
+    titre.textContent=cree?"Compte déjà créé":etat==="expire"?"Invitation expirée":etat==="remplace"?"Invitation remplacée":"Lien indisponible";
+    status.textContent=messages[etat]||messages.invalide;
+    if(actions){actions.replaceChildren();ajouterLien(actions,"Me connecter",connexion);if(!cree&&etat!=="reset")ajouterLien(actions,"Demander une nouvelle invitation",contact);}
+  }
+  function nettoyerLien(){
+    try{history.replaceState(null,"",location.pathname+location.search);}catch{}
+  }
+  async function lireEtat(){
+    if(!valide||mode!=="create")return "invalide";
+    try{
+      const r=await fetch(worker,{method:"POST",credentials:"omit",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"check-invitation",token}),signal:AbortSignal.timeout(18000)});
+      const d=await r.json().catch(()=>null);
+      return r.ok&&d?.success===true&&["valide","cree","expire","remplace","invalide"].includes(d.etat)?d.etat:"indisponible";
+    }catch{return "indisponible";}
+  }
+  async function terminerCreation(sessionAnnoncee){
+    password.value="";nettoyerLien();
+    let destination=connexion;
+    if(mode==="create"&&sessionAnnoncee===true){
+      try{
+        const r=await fetch(sessionApi+"/session",{credentials:"include",cache:"no-store",headers:{Accept:"application/json"},signal:AbortSignal.timeout(10000)});
+        const d=await r.json().catch(()=>null);
+        if(r.ok&&d?.success===true&&(d.idresp||d.id)&&d.connected!==false)destination=accueil;
+      }catch{}
+    }
+    afficherFin("cree");
+    status.textContent="Votre mot de passe est enregistré. Accédez à votre compte.";
+    location.replace(destination);
+  }
   if(valide&&query.has("token")){
     query.delete("token");query.delete("mode");
     const reste=query.toString();
     history.replaceState(null,"",location.pathname+(reste?"?"+reste:"")+"#"+new URLSearchParams({mode,token}).toString());
   }
-  document.getElementById("titre-mode").textContent=mode==="reset"?"Mise à jour du mot de passe":"Créer votre mot de passe";
+  titre.textContent=mode==="reset"?"Mise à jour du mot de passe":"Créer votre mot de passe";
   document.getElementById("afficher").addEventListener("change",e=>password.type=e.target.checked?"text":"password");
+  async function initialiser(){
+    if(!valide){afficherFin(mode==="reset"?"reset":"invalide");return;}
+    if(mode!=="create")return;
+    etatBouton(true);password.disabled=true;status.textContent="Vérification de votre invitation…";
+    const etat=await lireEtat();
+    if(etat!=="valide"&&etat!=="indisponible"){afficherFin(etat);return;}
+    password.disabled=false;etatBouton(false);
+    status.textContent=etat==="valide"?"":"La vérification du lien est indisponible. Vous pouvez réessayer la validation.";
+    if(etat==="indisponible"){const lien=document.createElement("a");lien.href=connexion;lien.textContent="Me connecter";status.append(document.createElement("br"),lien);}
+  }
   form.addEventListener("submit",async e=>{
     e.preventDefault();
     if(!valide||submit.disabled)return;
     if(!password.value.trim()||password.value.length<10||password.value.length>256){status.textContent="Le mot de passe doit contenir de 10 à 256 caractères.";password.focus();return;}
+    
     etatBouton(true);status.textContent="Enregistrement en cours…";
-    let enregistre=false;
+    let erreur="Opération impossible.";
     try{
       const r=await fetch(worker,{method:"POST",credentials:"include",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"write-mdp",token,mode,password:password.value}),signal:AbortSignal.timeout(25000)});
       const d=await r.json().catch(()=>null);
-      if(!r.ok||d?.success!==true)throw Error(d?.message||"Opération impossible.");
-      enregistre=true;password.value="";
-      try{history.replaceState(null,"",location.pathname+location.search);}catch{}
-      if(mode==="create"){
-        if(d.session!==true)throw Error("Mot de passe enregistré, mais la session n’est pas confirmée.");
-        const controle=await fetch(sessionApi+"/session",{credentials:"include",cache:"no-store",headers:{Accept:"application/json"},signal:AbortSignal.timeout(15000)});
-        const etat=await controle.json().catch(()=>null);
-        if(!controle.ok||etat?.success!==true||!(etat.idresp||etat.id)||etat.connected===false)throw Error("Mot de passe enregistré, mais la session n’est pas confirmée.");
-        status.textContent="Votre mot de passe est enregistré.";
-        location.replace(accueil);
-      }else{
-        status.textContent="Votre mot de passe est enregistré.";
-        location.replace(connexion);
-      }
-    }catch(ex){
-      status.textContent=ex.message||"Opération impossible.";
-      if(enregistre){const lien=document.createElement("a");lien.href=connexion;lien.textContent="Accéder à la page de connexion";status.append(document.createElement("br"),lien);}
-      else etatBouton(false);
-      if(enregistre)submit.classList.remove("is-loading");
+      if(r.ok&&d?.success===true){await terminerCreation(d.session===true);return;}
+      erreur=d?.message||erreur;
+      if(mode==="reset"&&r.status===400){afficherFin("reset");return;}
+    }catch(ex){erreur="La réponse du service n’est pas confirmée.";}
+    if(mode==="create"){
+      const etat=await lireEtat();
+      if(etat==="cree"){await terminerCreation(false);return;}
+      if(["expire","remplace","invalide"].includes(etat)){afficherFin(etat);return;}
     }
+    status.textContent=erreur+" Si votre mot de passe est déjà enregistré, connectez-vous.";
+    const lien=document.createElement("a");lien.href=connexion;lien.textContent="Me connecter";status.append(document.createElement("br"),lien);
+    etatBouton(false);
   });
+  initialiser();
 })();
