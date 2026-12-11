@@ -6,7 +6,7 @@
     const bouton=slot.querySelector("[data-lcdp-burger-button]"),nav=slot.querySelector("[data-lcdp-burger-nav]"),liste=slot.querySelector("[data-lcdp-burger-list]");
     if(!bouton||!nav||!liste)throw Error("Menu burger incomplet.");nav.hidden=true;const fermer=()=>{nav.hidden=true;bouton.setAttribute("aria-expanded","false");};
     const choix=[
-      ["Accueil",ctx.urlEspace("/ESPACE-PARC/accueil-parc.html")],
+      ["Accueil (parc non défini)",ctx.urlEspace("/ESPACE-PARC/accueil-parc.html")],
       ["Déconnexion",null],
       ["Mon compte",null],
       ["Actualité La Clé du Parc",ctx.urlPublic("/ESPACE-PUBLIC/actualite.html")],
