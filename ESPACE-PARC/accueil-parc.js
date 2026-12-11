@@ -101,7 +101,7 @@
     ouvrirRdvCal("onboarding");
   }
 
-  function masquerAttente() { attente.hidden = true; attente.style.display = "none"; }
+  function masquerAttente() { attente.hidden = true; document.body.classList.remove("public-home--loading"); }
   function rediriger() { window.location.replace(publicUrl("/ESPACE-PUBLIC/connexion-parc.html?source=accueil-parc&session=inactive")); }
   async function fragment(url) {
     const r = await fetch(url, { credentials: "omit", cache: "no-cache" });
@@ -255,22 +255,22 @@
   }
 
   async function demarrer() {
+    document.getElementById("lcdp-accueil-reessayer")?.addEventListener("click", () => window.location.reload());
     if (!endpoint) { window.LCDP_echecAccueilParc(); return; }
     try {
-      const r = await fetch(endpoint + "/session", { credentials: "include", cache: "no-store", headers: { Accept: "application/json" } });
+      const r = await fetch(endpoint + "/session", { credentials: "include", cache: "no-store", headers: { Accept: "application/json" }, signal: AbortSignal.timeout(15000) });
       if (r.status === 401) { rediriger(); return; }
       const session = await r.json().catch(() => null);
       if (!r.ok || session?.success !== true || !(session.idresp || session.id)) throw new Error("Session PARC indisponible.");
       presenterCompte(session);
       const composants = [bandeau().catch(e => console.warn("Bandeau PARC :", e)), footer().catch(e => console.warn("Footer PARC :", e))];
-      const listeChargee = await afficherMenuEtParcs();
-      if (!listeChargee) return;
-      await Promise.all(composants);
+      // L’accueil reste utilisable même si la carte illustrative est indisponible.
+      await Promise.all([...composants, afficherMenuEtParcs().catch(e => console.warn("Carte PARC :", e))]);
       contenu.hidden = false;
       contenu.setAttribute("aria-busy", "false");
       erreur.hidden = true;
       masquerAttente();
-      afficherOnboardingInitial(session, "parc");
+      // Aucun rendez-vous automatique après la première connexion.
     } catch (e) {
       console.error("Accueil PARC :", e);
       masquerAttente();
