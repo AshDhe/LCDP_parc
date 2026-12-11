@@ -1,17 +1,14 @@
-<!doctype html>
-<html lang="fr" data-lcdp-css="c085">
+<!DOCTYPE html>
+<html lang="fr" data-lcdp-css="c085 c029 c034 c037 c038 c033 c036">
 <head>
-  <meta charset="utf-8">
-
-  <title>Accueil espace PARC - La Clé du Parc</title>
-
-  <link rel="icon" type="image/png" href="../favicon-32x32.png">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Accueil de votre espace PARC La Clé du Parc.">
-
+  <title>La Clé du Parc - Accueil Parc</title>
+  <link rel="stylesheet" href="https://lacleduparc.fr/OBJET/CSSBASE/lcdp-attente.css">
   <script src="../config.js"></script>
-
   <script>
+
     (() => {
       "use strict";
 
@@ -74,68 +71,118 @@
         return buildUrl(objetBase, path);
       };
 
-      const feuillesCssObjet = [
-        "/CSSBASE/cssbase.css",
-        "/CSSBASE/lcdp-central-mobile-first.css",
-        "/CSSBASE/lcdp-attente.css",
-      ];
-
-      feuillesCssObjet.forEach((chemin) => {
-        document.write(
-          '<link rel="stylesheet" href="' +
-          window.LCDP_urlObjet(chemin) +
-          '">'
-        );
-      });
+    })();
+  
+  </script>
+  <!-- Même CSS central que l'accueil public, résolu sur le domaine OBJET configuré. -->
+  <script>
+    (() => {
+      const href = window.LCDP_urlObjet("/CSSBASE/lcdp-central-mobile-first.css");
+      document.write('<link rel="stylesheet" href="' + href.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '">');
+      document.write('<script src="' + window.LCDP_urlObjet("/JSBASE/02-footer.js") + '" data-lcdp-footer-autonome defer><\/script>');
+      document.write('<script src="' + window.LCDP_urlObjet("/JSBASE/bandeau-image.js") + '" defer><\/script>');
     })();
   </script>
+  <script>
+    (() => {
+      const href = window.LCDP_urlObjet("/CSSBASE/lcdp-objets-specifiques.css");
+      document.write('<link rel="stylesheet" href="' + href.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '">');
+    })();
+  </script>
+  <script>
+    // Sources uniques partagées avec les autres espaces, cascade historique conservée.
+    [
+      "/CSSBASE/lcdp-alerte-planifier.css"
+    ].forEach(path => {
+      const href = window.LCDP_urlObjet(path);
+      document.write('<link rel="stylesheet" href="' + href.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '">');
+    });
+  </script>
 </head>
-
 <body class="public-home public-home--loading lcdp-app-page lcdp-page-accueil-membre lcdp-page-accueil-parc">
-  <div id="lcdp-accueil-attente" class="public-home__loading lcdp-attente-plein-ecran" role="status" aria-live="polite" aria-label="Chargement de votre espace PARC">
-    <div class="public-home__loading-inner">
-      <div class="lcdp-loading-spinner" aria-hidden="true">
-        <svg class="lcdp-loading-spinner__track" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"></circle></svg>
-        <svg class="lcdp-loading-spinner__arc" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3" stroke-dasharray="100" stroke-dashoffset="75"></circle></svg>
-        <span class="lcdp-loading-spinner__dot"></span>
-      </div>
-    </div>
+  <!-- Ecran d'attente identique à l'accueil public. -->
+  <div aria-label="Chargement de votre espace PARC" aria-live="polite" class="public-home__loading lcdp-attente-plein-ecran" id="lcdp-accueil-attente" role="status">
+  <div class="public-home__loading-inner">
+  <div aria-hidden="true" class="lcdp-loading-spinner">
+  <svg class="lcdp-loading-spinner__track" viewbox="0 0 36 36"><circle cx="18" cy="18" fill="none" r="16" stroke="currentColor" stroke-linecap="round" stroke-width="3"></circle></svg>
+  <svg class="lcdp-loading-spinner__arc" viewbox="0 0 36 36"><circle cx="18" cy="18" fill="none" r="16" stroke="currentColor" stroke-dasharray="100" stroke-dashoffset="75" stroke-linecap="round" stroke-width="3"></circle></svg>
+  <span class="lcdp-loading-spinner__dot"></span>
+  </div>
+  </div>
   </div>
   <div class="public-home__app lcdp-app-wrapper">
-
+    <!-- Bandeau PARC : même slot et même gabarit que l'accueil public. -->
     <div id="lcdp-bandeau-slot"></div>
 
-
     <main class="public-home__main" id="lcdp-accueil-contenu" hidden aria-busy="true">
-      <div class="public-home__bandeau-reserve"></div>
-      <div class="public-home__intro lcdp-accueil-intro" aria-label="Votre compte PARC">
-        <p class="lcdp-accueil-mention" id="message-accueil-parc" aria-live="polite">Bienvenue dans votre espace PARC</p>
-        <p class="lcdp-mention-connexion" id="mention-statut-parc" aria-live="polite"></p>
+      <div class="public-home__bandeau-reserve">
+        <section class="lcdp-bandeau-image" data-lcdp-bandeau-image-public data-lcdp-bandeau-galerie aria-label="Images du réseau La Clé du Parc" hidden></section>
       </div>
+
+      <!-- Identité, statut et accès au compte PARC. -->
+      <div aria-label="Votre compte PARC" class="public-home__intro lcdp-accueil-intro">
+      <p aria-live="polite" class="lcdp-accueil-mention lcdp-text-strong-lead" id="message-accueil-parc">Bonjour</p>
+      <p aria-live="polite" class="lcdp-mention-connexion lcdp-etiquette-statut-membre" id="mention-statut-parc"></p>
+      <a class="lcdp-link-personne" id="lien-mon-compte-parc" href="#">Mon compte <span aria-hidden="true">›</span></a>
+      </div>
+
+      <!-- Le contenu spécifique PARC occupe le même emplacement que les actions MEMBRE. -->
       <div class="public-home__actions" id="lcdp-menu-central-slot"></div>
     </main>
-    <div id="lcdp-accueil-erreur" hidden role="alert">
-      <p>Impossible de charger votre espace PARC.</p>
-      <button type="button" class="lcdp-button lcdp-button-primary" id="lcdp-accueil-reessayer">Réessayer</button>
+
+    <!-- Erreur fonctionnelle : n'est visible qu'en cas d'échec de l'API PARC. -->
+    <div hidden="" id="lcdp-accueil-erreur" role="alert">
+    <p>Impossible de charger votre espace PARC.</p>
+    <button class="lcdp-button lcdp-button-primary" id="lcdp-accueil-reessayer" type="button">Réessayer</button>
     </div>
-    <noscript>Activez JavaScript pour accéder à votre espace PARC.</noscript>
 
-    <div id="lcdp-footer-slot"></div>
+    <!-- Footer identique à l'accueil public, remplacé par le fragment commun si disponible. -->
+    <div id="lcdp-footer-slot">
+    <footer class="lcdp-box-footer" data-lcdp-box-footer="">
+    <div class="lcdp-box-footer__inner">
+    <a data-lcdp-footer-mentions-legales="" data-site-href="/ESPACE-PUBLIC/mentions-legales.html" href="/ESPACE-PUBLIC/mentions-legales.html">Mentions légales - Données</a>
+    <span aria-hidden="true" class="lcdp-box-footer__separator">•</span>
+    <button popovertarget="lcdp-footer-verification-info" type="button">Vérification</button>
+    </div>
+    <div aria-label="Vérification" class="public-home__verification-info" id="lcdp-footer-verification-info" popover="auto" role="dialog">
+    <button aria-label="Fermer" class="public-home__verification-close" popovertarget="lcdp-footer-verification-info" popovertargetaction="hide" type="button">×</button>
+    <div data-verification-slot="" data-verification-url="https://script.google.com/macros/s/AKfycbz4PBr97qQBPrXcBc8jGE5560b3LBhmEwGXBw5H3YIqiGvExilaUK-ORCLK3NV2hZu3xA/exec"></div>
+    </div>
+    </footer>
+    </div>
+    <!-- Les dialogues de l’accueil résident dans le wrapper applicatif. -->
     <div id="lcdp-lightbox-slot"></div>
-
   </div>
 
-  <div id="lcdp-navigation-attente" class="lcdp-attente-plein-ecran" hidden role="status" aria-live="polite">
-    <span class="lcdp-attente-indicateur" aria-hidden="true"></span>
+  <!-- Ces conteneurs sont pilotés exclusivement par accueil-parc.js -->
+  <div aria-label="Ouverture de la fonctionnalité" aria-live="polite" class="public-home__loading lcdp-attente-plein-ecran" hidden="" id="lcdp-navigation-attente" role="status">
+  <div class="public-home__loading-inner">
+  <div aria-hidden="true" class="lcdp-loading-spinner">
+  <svg class="lcdp-loading-spinner__track" viewbox="0 0 36 36"><circle cx="18" cy="18" fill="none" r="16" stroke="currentColor" stroke-linecap="round" stroke-width="3"></circle></svg>
+  <svg class="lcdp-loading-spinner__arc" viewbox="0 0 36 36"><circle cx="18" cy="18" fill="none" r="16" stroke="currentColor" stroke-dasharray="100" stroke-dashoffset="75" stroke-linecap="round" stroke-width="3"></circle></svg>
+  <span class="lcdp-loading-spinner__dot"></span>
   </div>
+  </div>
+  </div>
+  <noscript>Activez JavaScript pour accéder à votre espace PARC.</noscript>
 
   <script>
     window.LCDP_echecAccueilParc = function () {
-      document.getElementById("lcdp-accueil-attente").hidden = true;
+      const attente = document.getElementById("lcdp-accueil-attente");
+      if (attente) attente.hidden = true;
+      const attenteNavigation = document.getElementById("lcdp-navigation-attente");
+      if (attenteNavigation) attenteNavigation.hidden = true;
       document.body.classList.remove("public-home--loading");
       document.getElementById("lcdp-accueil-contenu").hidden = true;
       document.getElementById("lcdp-accueil-erreur").hidden = false;
     };
+  </script>
+  <script>
+    // Le chargement du compte ne doit jamais laisser le mobile sur un spinner infini.
+    window.LCDP_delaiAccueilParc = window.setTimeout(() => {
+      const contenu = document.getElementById("lcdp-accueil-contenu");
+      if (contenu?.hidden) window.LCDP_echecAccueilParc?.();
+    }, 18000);
   </script>
   <script src="./accueil-parc.js" onerror="window.LCDP_echecAccueilParc()"></script>
 </body>
