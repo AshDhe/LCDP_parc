@@ -211,10 +211,10 @@
     window.LCDP_initialiserFooterMentionsLegales?.();
   }
   function presenterCompte(d) {
-    const el = document.getElementById("message-accueil-parc");
+    const el = document.getElementById("message-accueil-membre");
     const prenom = String(d.prenomresp || d.prenom || "").trim().slice(0, 60);
     el.textContent = prenom ? "Bonjour " + prenom : "Bonjour";
-    const mention = document.getElementById("mention-statut-parc");
+    const mention = document.getElementById("mention-statut-membre");
     mention.textContent = "ESPACE PARC";
   }
   async function afficherMenuEtParcs() {
@@ -228,12 +228,12 @@
     image.src = objet("/IMAG/BANDEAU-IMAGE/IMAG_1.webp");
     image.alt = "Photographie illustrative du réseau La Clé du Parc";
     image.loading = "eager";
-    carte.querySelector("[data-lcdp-card-parc-light-verso]")?.remove();
     carte.querySelector(".lcdp-card-parc-light__actions")?.remove();
-    const face = document.createElement("div");
-    face.className = photo.className;
-    face.append(...photo.childNodes);
-    photo.replaceWith(face);
+    image.classList.remove("lcdp-card-parc-light__recto");
+    image.removeAttribute("data-lcdp-card-parc-light-recto");
+    image.width = 1672;
+    image.height = 941;
+    photo.replaceWith(image);
     nom.textContent = "PARC";
     menu.append(carte);
   }
